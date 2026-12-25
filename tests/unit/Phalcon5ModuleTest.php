@@ -70,7 +70,7 @@ final class Phalcon5ModuleTest extends Unit
     public function testBefore()
     {
         $module = $this->getPhalconModule();
-        $test   = new Codeception\Test\Unit();
+        $test   = new Codeception\Test\Unit('test');
         $module->_before($test);
         $this->assertInstanceOf('Phalcon\Di\Di', $module->di);
     }
@@ -78,7 +78,7 @@ final class Phalcon5ModuleTest extends Unit
     public function testAfter()
     {
         $module = $this->getPhalconModule();
-        $test   = new Codeception\Test\Unit();
+        $test   = new Codeception\Test\Unit('test');
         $module->_before($test);
         $module->_after($test);
         $this->assertNull($module->di);
@@ -93,12 +93,12 @@ final class Phalcon5ModuleTest extends Unit
     public function testGetApplication()
     {
         $module = $this->getPhalconModule();
-        $test   = new Codeception\Test\Unit();
+        $test   = new Codeception\Test\Unit('test');
         $module->_before($test);
         $this->assertInstanceOf('Phalcon\Mvc\Application', $module->getApplication());
 
         $module = $this->getPhalconModuleMicro();
-        $test   = new Codeception\Test\Unit();
+        $test   = new Codeception\Test\Unit('test');
         $module->_before($test);
         $this->assertInstanceOf('Phalcon\Mvc\Micro', $module->getApplication());
 
@@ -108,7 +108,7 @@ final class Phalcon5ModuleTest extends Unit
     public function testSession()
     {
         $module = $this->getPhalconModule();
-        $test   = new Codeception\Test\Unit();
+        $test   = new Codeception\Test\Unit('test');
         $module->_before($test);
         $key   = "phalcon";
         $value = "Rocks!";
@@ -121,7 +121,7 @@ final class Phalcon5ModuleTest extends Unit
     public function testRecords()
     {
         $module = $this->getPhalconModule();
-        $test   = new Codeception\Test\Unit();
+        $test   = new Codeception\Test\Unit('test');
         $module->_before($test);
 
         $module->haveRecord('App\Models\Articles', ['title' => 'phalcon']);
@@ -140,7 +140,7 @@ final class Phalcon5ModuleTest extends Unit
     public function testContainerMethods()
     {
         $module = $this->getPhalconModule();
-        $test   = new Codeception\Test\Unit();
+        $test   = new Codeception\Test\Unit('test');
         $module->_before($test);
 
         $session = $module->grabServiceFromContainer('session');
@@ -158,7 +158,7 @@ final class Phalcon5ModuleTest extends Unit
     public function testReplaceService()
     {
         $module = $this->getPhalconModule();
-        $test   = new Codeception\Test\Unit();
+        $test   = new Codeception\Test\Unit('test');
         $module->_before($test);
         $diHash = spl_object_hash($module->di);
 
@@ -182,7 +182,7 @@ final class Phalcon5ModuleTest extends Unit
     public function testRoutes()
     {
         $module = $this->getPhalconModule();
-        $test   = new Codeception\Test\Unit();
+        $test   = new Codeception\Test\Unit('test');
         $module->_before($test);
 
         $module->amOnRoute('front.index');
