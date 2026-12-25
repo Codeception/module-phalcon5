@@ -33,7 +33,7 @@ final class Phalcon5ConnectorTest extends Unit
     public function testDoRequest(): void
     {
         $module = $this->getPhalconModule();
-        $test   = new Codeception\Test\Unit();
+        $test   = new Codeception\Test\Unit('test');
         $module->_before($test);
 
         $connector = $module->client;
