@@ -11,6 +11,7 @@ use Phalcon\Di\Di;
 use Phalcon\Http;
 use Phalcon\Mvc\Application;
 use Phalcon\Mvc\Micro as MicroApplication;
+use PHPUnit\Framework\MockObject\Stub as MockObjectStub;
 use ReflectionException;
 use ReflectionProperty;
 use RuntimeException;
@@ -119,7 +120,8 @@ class Phalcon5 extends AbstractBrowser
             $di->remove('request');
         }
         $requestContent = $request->getContent() ?: '';
-        $di['request'] = Stub::construct($phRequest, [], ['getRawBody' => $requestContent]);
+        $requestClass = $phRequest instanceof MockObjectStub ? get_parent_class($phRequest) : $phRequest::class;
+        $di['request'] = Stub::construct($requestClass, [], ['getRawBody' => $requestContent]);
 
         $response = $application->handle($pathString);
         if (!$response instanceof Http\ResponseInterface) {
