@@ -20,7 +20,7 @@
 	"require": {
 		"php": ">=8.0",
 		"ext-json": "*",
-		"codeception/codeception": "^5.0.0",
+		"codeception/codeception": "^5.0.0 || ^6.0",
 		"codeception/module-asserts": "^3.0",
 		"codeception/module-phpbrowser": "^3.0",
 		"codeception/module-db": "^3.0"
