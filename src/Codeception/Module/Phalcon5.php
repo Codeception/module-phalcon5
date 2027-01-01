@@ -187,6 +187,10 @@ class Phalcon5 extends Framework implements ActiveRecord, PartedModule
         }
 
         if ($this->config['cleanup'] && $this->di->has('db')) {
+            // The application can keep its connection for all tests, and _after() closes it
+            if (null === $this->di['db']->getInternalHandler()) {
+                $this->di['db']->connect();
+            }
             if ($this->config['savepoints']) {
                 $this->di['db']->setNestedTransactionsWithSavepoints(true);
             }

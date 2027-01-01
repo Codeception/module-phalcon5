@@ -34,7 +34,7 @@ class MemorySession extends AbstractAdapter
      */
     protected array $options = [];
 
-    public function __construct(array $options = null)
+    public function __construct(?array $options = null)
     {
         $this->sessionId = $this->generateId();
 

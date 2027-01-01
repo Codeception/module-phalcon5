@@ -137,6 +137,22 @@ final class Phalcon5ModuleTest extends Unit
         $module->_after($test);
     }
 
+    public function testRecordsWithSharedConnection()
+    {
+        $module = $this->getPhalconModule();
+        $module->_setConfig(['bootstrap' => 'tests/_data/bootstrap-shared.php']);
+        $module->_initialize();
+        $test = new Codeception\Test\Unit('test');
+
+        for ($i = 0; $i < 2; $i++) {
+            $module->_before($test);
+            $this->assertTrue($module->di['db']->isUnderTransaction());
+            $module->haveRecord('App\Models\Articles', ['title' => 'phalcon']);
+            $module->seeNumberOfRecords('App\Models\Articles', 1);
+            $module->_after($test);
+        }
+    }
+
     public function testContainerMethods()
     {
         $module = $this->getPhalconModule();

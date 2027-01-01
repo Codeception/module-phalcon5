@@ -6,6 +6,7 @@ use Codeception\Lib\Connector\Phalcon5 as PhalconConnector;
 use Codeception\Module\Phalcon5;
 use Codeception\Test\Unit;
 use Codeception\Stub;
+use Phalcon\Http\RequestInterface;
 use Symfony\Component\BrowserKit\Request;
 
 final class Phalcon5ConnectorTest extends Unit
@@ -48,6 +49,8 @@ final class Phalcon5ConnectorTest extends Unit
         $files   = [
             'file' => [
                 'name'     => 'SomeFile.ext',
+                'type'     => 'text/plain',
+                'size'     => 0,
                 'tmp_name' => 'SomeFile.ext',
                 'error'    => false
             ]
@@ -102,6 +105,53 @@ final class Phalcon5ConnectorTest extends Unit
 
         // assert request body
         $this->assertSame($content, $requestService->getRawBody());
+
+        $module->_after($test);
+    }
+
+    public function testDoRequestReplacesDoubleOfInterface(): void
+    {
+        $module = $this->getPhalconModule();
+        $test   = new Codeception\Test\Unit('test');
+        $module->_before($test);
+        $module->di->setShared('request', Stub::makeEmpty(RequestInterface::class));
+
+        $response = $module->client->doRequest(new Request('/', 'POST', [], [], [], [], 'content'));
+        $this->assertSame(200, $response->getStatusCode());
+
+        $requestService = $module->grabServiceFromContainer('request');
+        $this->assertInstanceOf(Phalcon\Http\Request::class, $requestService);
+        $this->assertSame('content', $requestService->getRawBody());
+
+        $module->_after($test);
+    }
+
+    public function testDoRequestSendsCookies(): void
+    {
+        $module = $this->getPhalconModule();
+        $test   = new Codeception\Test\Unit('test');
+        $module->_before($test);
+        $module->di->get('cookies')->set('token', 'asdev257');
+
+        $response = $module->client->doRequest(new Request('/', 'GET'));
+
+        $cookies = $response->getHeaders()['Set-Cookie'];
+        $this->assertCount(1, $cookies);
+        $this->assertStringStartsWith('token=asdev257;', $cookies[0]);
+
+        $module->_after($test);
+    }
+
+    public function testDoRequestTwice(): void
+    {
+        $module = $this->getPhalconModule();
+        $test   = new Codeception\Test\Unit('test');
+        $module->_before($test);
+
+        foreach (['first', 'second'] as $content) {
+            $module->client->doRequest(new Request('/', 'POST', [], [], [], [], $content));
+            $this->assertSame($content, $module->grabServiceFromContainer('request')->getRawBody());
+        }
 
         $module->_after($test);
     }

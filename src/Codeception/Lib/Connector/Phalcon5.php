@@ -120,7 +120,11 @@ class Phalcon5 extends AbstractBrowser
             $di->remove('request');
         }
         $requestContent = $request->getContent() ?: '';
-        $requestClass = $phRequest instanceof MockObjectStub ? get_parent_class($phRequest) : $phRequest::class;
+        $requestClass   = $phRequest::class;
+        if ($phRequest instanceof MockObjectStub) {
+            // A double of an interface has no parent class
+            $requestClass = get_parent_class($phRequest) ?: Http\Request::class;
+        }
         $di['request'] = Stub::construct($requestClass, [], ['getRawBody' => $requestContent]);
 
         $response = $application->handle($pathString);
@@ -130,37 +134,24 @@ class Phalcon5 extends AbstractBrowser
 
         $headers = $response->getHeaders();
         $status  = (int) $headers->get('Status');
+        $headers = $headers->toArray();
 
-        $headersProperty = new ReflectionProperty($headers, 'headers');
-        $headersProperty->setAccessible(true);
-
-        $headers = $headersProperty->getValue($headers);
-        if (!is_array($headers)) {
-            $headers = [];
-        }
-
-        $cookiesProperty = new ReflectionProperty($di['cookies'], 'cookies');
-
-        $cookiesProperty->setAccessible(true);
-        $cookies = $cookiesProperty->getValue($di['cookies']);
-        if (is_array($cookies)) {
-            $restoredProperty = new ReflectionProperty('\Phalcon\Http\Cookie', 'restored');
-            $restoredProperty->setAccessible(true);
-            $valueProperty = new ReflectionProperty('\Phalcon\Http\Cookie', 'value');
-            $valueProperty->setAccessible(true);
-            foreach ($cookies as $name => $cookie) {
-                if (!$restoredProperty->getValue($cookie)) {
-                    $clientCookie            = new Cookie(
-                        $name,
-                        $valueProperty->getValue($cookie),
-                        (string) $cookie->getExpiration(),
-                        $cookie->getPath(),
-                        $cookie->getDomain(),
-                        $cookie->getSecure(),
-                        $cookie->getHttpOnly()
-                    );
-                    $headers['Set-Cookie'][] = (string) $clientCookie;
-                }
+        // Phalcon 5.14 changed the name of the property from "restored" to "isRestored"
+        $restoredName     = property_exists(Http\Cookie::class, 'isRestored') ? 'isRestored' : 'restored';
+        $restoredProperty = new ReflectionProperty(Http\Cookie::class, $restoredName);
+        $valueProperty    = new ReflectionProperty(Http\Cookie::class, 'value');
+        foreach ($di['cookies']->getCookies() as $name => $cookie) {
+            if (!$restoredProperty->getValue($cookie)) {
+                $clientCookie            = new Cookie(
+                    $name,
+                    $valueProperty->getValue($cookie),
+                    (string) $cookie->getExpiration(),
+                    $cookie->getPath(),
+                    $cookie->getDomain(),
+                    $cookie->getSecure(),
+                    $cookie->getHttpOnly()
+                );
+                $headers['Set-Cookie'][] = (string) $clientCookie;
             }
         }
 
