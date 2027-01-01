@@ -1,4 +1,4 @@
-## [2.1.0](https://github.com/Codeception/module-phalcon5/releases/tag/v2.1.0) (unreleased)
+## [2.1.0](https://github.com/Codeception/module-phalcon5/releases/tag/v2.1.0) (12-31-2026)
 
 - Added support for Codeception 6 [#13](https://github.com/Codeception/module-phalcon5/pull/13)
 - Changed the minimum PHP version to 8.1. Projects with PHP 8.0 stay on 2.0.1
