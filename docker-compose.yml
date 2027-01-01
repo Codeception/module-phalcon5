@@ -1,34 +1,99 @@
 # For local development only.
-version: '3'
+
+name: ${PROJECT_PREFIX:-module-phalcon5}
 
 services:
-  module-phalcon5-8.0:
-    container_name: module-phalcon5-8.0
-    hostname: module-phalcon5-80
-    build: docker/8.0
+  # Phalcon 5.13 is the last version with the old name of the "restored" property
+  # in Phalcon\Http\Cookie. The other containers have the new name.
+  module-phalcon5-dev-8.1:
+    container_name: ${PROJECT_PREFIX:-module-phalcon5}-dev-8.1
+    hostname: ${PROJECT_PREFIX:-module-phalcon5}-dev-81
+    build:
+      dockerfile: resources/docker/develop/Dockerfile
+      args:
+        PHP_VERSION: 8.1
+        PHALCON_VERSION: 5.13.0
+        # 5.13 has security advisories. Use this container only for tests
+        BLOCK_INSECURE: "false"
+        UID: ${UID:-1000}
+        GID: ${GID:-1000}
     working_dir: /srv
     volumes:
       - .:/srv
 
-  module-phalcon5-8.1:
-    container_name: module-phalcon5-8.1
-    hostname: module-phalcon5-81
-    build: docker/8.1
+  module-phalcon5-dev-8.2:
+    container_name: ${PROJECT_PREFIX:-module-phalcon5}-dev-8.2
+    hostname: ${PROJECT_PREFIX:-module-phalcon5}-dev-82
+    build:
+      dockerfile: resources/docker/develop/Dockerfile
+      args:
+        PHP_VERSION: 8.2
+        PHALCON_VERSION: 5.25.0
+        UID: ${UID:-1000}
+        GID: ${GID:-1000}
     working_dir: /srv
     volumes:
       - .:/srv
 
-  module-phalcon5-8.2:
-    container_name: module-phalcon5-8.2
-    hostname: module-phalcon5-82
-    build: docker/8.2
+  module-phalcon5-dev-8.3:
+    container_name: ${PROJECT_PREFIX:-module-phalcon5}-dev-8.3
+    hostname: ${PROJECT_PREFIX:-module-phalcon5}-dev-83
+    build:
+      dockerfile: resources/docker/develop/Dockerfile
+      args:
+        PHP_VERSION: 8.3
+        PHALCON_VERSION: 5.25.0
+        UID: ${UID:-1000}
+        GID: ${GID:-1000}
+    working_dir: /srv
+    volumes:
+      - .:/srv
+
+  module-phalcon5-dev-8.4:
+    container_name: ${PROJECT_PREFIX:-module-phalcon5}-dev-8.4
+    hostname: ${PROJECT_PREFIX:-module-phalcon5}-dev-84
+    build:
+      dockerfile: resources/docker/develop/Dockerfile
+      args:
+        PHP_VERSION: 8.4
+        PHALCON_VERSION: 5.25.0
+        UID: ${UID:-1000}
+        GID: ${GID:-1000}
+    working_dir: /srv
+    volumes:
+      - .:/srv
+
+  module-phalcon5-dev-8.5:
+    container_name: ${PROJECT_PREFIX:-module-phalcon5}-dev-8.5
+    hostname: ${PROJECT_PREFIX:-module-phalcon5}-dev-85
+    build:
+      dockerfile: resources/docker/develop/Dockerfile
+      args:
+        PHP_VERSION: 8.5
+        PHALCON_VERSION: 5.25.0
+        UID: ${UID:-1000}
+        GID: ${GID:-1000}
+    working_dir: /srv
+    volumes:
+      - .:/srv
+
+  module-phalcon5-dev-8.6:
+    container_name: ${PROJECT_PREFIX:-module-phalcon5}-dev-8.6
+    hostname: ${PROJECT_PREFIX:-module-phalcon5}-dev-86
+    build:
+      dockerfile: resources/docker/develop/Dockerfile
+      args:
+        PHP_VERSION: 8.6
+        PHALCON_VERSION: 5.25.0
+        UID: ${UID:-1000}
+        GID: ${GID:-1000}
     working_dir: /srv
     volumes:
       - .:/srv
 
   mysql:
-    container_name: module-phalcon5-mysql
-    image: mysql:5.7
+    container_name: ${PROJECT_PREFIX:-module-phalcon5}-dev-mysql
+    image: mysql:8.0
     environment:
       - MYSQL_ROOT_PASSWORD=password
       - MYSQL_USER=phalcon

@@ -9,7 +9,7 @@ A Codeception module for Phalcon framework (version 5.x)
 
 ## Requirements
 
-* `PHP 7.4` or higher.
+* `PHP 8.1` or higher. For `PHP 8.0`, use version 2.0.1 of this module.
 
 ## Installation
 
